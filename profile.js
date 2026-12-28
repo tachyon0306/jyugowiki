@@ -189,7 +189,7 @@ const PROFILE = {
   externalLinks: [
     { label: "X (旧Twitter) - 今田十五", url: "https://x.com/peleKanus" },
     { label: "カクヨム", url: "https://kakuyomu.jp/users/jyu_go" },
-    { label: "メールで連絡する", url: "mailto:goldship0204@gmail.com" },
+    { label: "メールで連絡する", url: "mailto:" },
   ],
 
   // 編集ボタン（鉛筆アイコン）や赤リンクを押したときのモーダル設定
@@ -202,7 +202,7 @@ const PROFILE = {
     buttons: [
       { label: "X (旧Twitter) で連絡する", url: "https://x.com/peleKanus", primary: true },
       { label: "公開中の作品を読む", url: "https://kakuyomu.jp/users/jyu_go", primary: false },
-      { label: "メールを送る", url: "mailto:goldship0204@gmail.com", primary: false },
+      { label: "メールを送る", url: "mailto:", primary: false },
     ],
   },
 
