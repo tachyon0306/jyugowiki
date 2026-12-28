@@ -904,6 +904,10 @@
     return "#";
   }
 
+  function toJaWikiUrl(article) {
+    return "https://ja.wikipedia.org/wiki/" + encodeURIComponent(article.trim().replace(/ /g, "_"));
+  }
+
   function formatInlineBasic(input) {
     if (input == null) return "";
     const tokens = [];
@@ -913,6 +917,11 @@
       return `\uE000${id}\uE001`;
     };
     let text = String(input);
+    text = text.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, article, label) => {
+      const url = toJaWikiUrl(article);
+      const display = (label || article).trim();
+      return stash(`<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(display)}</a>`);
+    });
     text = text.replace(/\{\{リンク:([^|}]+)\|([^}]+)\}\}/g, (_, label, rawUrl) => {
       const url = sanitizeUrl(rawUrl);
       const attrs = /^https?:\/\//i.test(url) ? ' target="_blank" rel="noopener"' : "";
@@ -964,6 +973,12 @@
       const url = sanitizeUrl(rawUrl);
       const attrs = /^https?:\/\//i.test(url) ? ' target="_blank" rel="noopener"' : "";
       return stash(`<a href="${escapeHtml(url)}"${attrs}>${escapeHtml(label.trim())}</a>`);
+    });
+
+    text = text.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, article, label) => {
+      const url = toJaWikiUrl(article);
+      const display = (label || article).trim();
+      return stash(`<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(display)}</a>`);
     });
 
     text = escapeHtml(text);
@@ -1027,7 +1042,7 @@
 
     const photo = p.photo || {};
     const photoBody = photo.src
-      ? `<img src="${escapeHtml(sanitizeUrl(photo.src))}" alt="${escapeHtml(photo.alt || p.name || "")}" data-zoomable="true" data-caption="${escapeHtml(photo.caption || "")}">`
+      ? `<img src="${escapeHtml(sanitizeUrl(photo.src))}" alt="${escapeHtml(photo.alt || p.name || "")}" data-zoomable="true" data-caption="${escapeHtml(stripMarkup(photo.caption || ""))}">`
       : `<div class="photo-placeholder">${SVG_AVATAR}<span>著者近影</span></div>`;
     const photoCaption = photo.caption ? `<div class="infobox-caption">${formatWikiText(photo.caption)}</div>` : "";
     parts.push(`<tr><td colspan="2" class="infobox-image">${photoBody}${photoCaption}</td></tr>`);
@@ -1111,6 +1126,7 @@
       .replace(/\{\{(?:要出典|注釈|脚注):[^}]+\}\}/g, "")
       .replace(/\{\{赤リンク:([^}]+)\}\}/g, "$1")
       .replace(/\{\{リンク:([^|}]+)\|[^}]+\}\}/g, "$1")
+      .replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, "$1")
       .replace(/\*\*([^*]+)\*\*/g, "$1");
   }
 
@@ -1133,7 +1149,8 @@
           ? `${headingContext.secNum}.${headingContext.h3}.${headingContext.h4}`
           : `${headingContext.secNum}.${headingContext.h4}`;
         const id = `sec-${headingContext.secNum}-${headingContext.h3}-${headingContext.h4}`;
-        headingContext.toc.push({ level: 4, num, id, title: block.text, parentSecId: headingContext.secId });
+        const tocLevel = headingContext.h3 > 0 ? 4 : 3;
+        headingContext.toc.push({ level: tocLevel, num, id, title: block.text, parentSecId: headingContext.secId });
         return `<h4 class="section-subsubheading" id="${id}">${escapeHtml(block.text)}</h4>`;
       }
       case "ul":
@@ -1233,7 +1250,6 @@
 
     headHtml.push(buildInfoboxHtml());
 
-    // 本文セクション生成＆目次収集
     (p.sections || []).forEach((sec) => {
       if (!sec || !sec.title) return;
       secNum += 1;
@@ -1244,7 +1260,6 @@
       sectionsHtml.push(buildSectionHtml(secId, sec.title, bodyHtml, { open: !!sec.open, editable: sec.editable !== false }));
     });
 
-    // 脚注セクション
     const notes = Array.isArray(p.notes) ? p.notes.filter(Boolean) : [];
     const footnotes = Array.isArray(p.footnotes) ? p.footnotes.filter(Boolean) : [];
     if (notes.length > 0 || footnotes.length > 0) {
@@ -1284,7 +1299,6 @@
       sectionsHtml.push(buildSectionHtml(secId, "脚注", refParts.join(""), { open: false, editable: false }));
     }
 
-    // 外部リンクセクション
     if (Array.isArray(p.externalLinks) && p.externalLinks.length > 0) {
       secNum += 1;
       const secId = `sec-${secNum}`;
