@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 検索エンジンに載せないための設定（限定公開用） -->
+  <meta name="robots" content="noindex, nofollow">
+  <title>Wikipedia</title>
+  <style>
+    :root {
+      --bg-page: #ffffff;
+      --bg-header: #eaecf0;
+      --bg-subtle: #f8f9fa;
+      --border-light: #eaecf0;
+      --border-mid: #a2a9b1;
+      --text-main: #202122;
+      --text-muted: #54595d;
+      --link-blue: #3366cc;
+      --link-red: #d33;
+      --notice-orange: #f28500;
+      --font-serif: 'Linux Libertine', 'Georgia', 'Times', 'YuMincho', 'Hiragino Mincho ProN', serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #f0f2f5;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wiki-app {
+      max-width: 540px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-page);
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.06);
+      position: relative;
+      padding-bottom: 48px;
+      overflow-wrap: anywhere;
+    }
+
+    /* ヘッダー */
+    .wiki-header {
+      background-color: var(--bg-header);
+      height: 54px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #d8dce3;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      border-radius: 4px;
+    }
+
+    .icon-btn:active {
+      background-color: rgba(0, 0, 0, 0.08);
+    }
+
+    .wiki-logo {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      letter-spacing: 0.06em;
+      color: #000;
+      font-weight: normal;
+      user-select: none;
+    }
+
+    .wiki-logo span {
+      font-size: 24px;
+    }
+
+    /* メインコンテンツ */
+    .wiki-content {
+      padding: 16px 16px 24px;
+    }
+
+    .page-heading {
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 8px;
+      margin-bottom: 4px;
+    }
+
+    .page-title {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: normal;
+      line-height: 1.25;
+      color: #000;
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* アクションバー */
+    .page-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-light);
+      padding: 6px 4px;
+      margin-bottom: 14px;
+    }
+
+    .page-actions .icon-btn.active {
+      color: var(--link-blue);
+    }
+
+    /* 警告ボックス */
+    .ambox {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--notice-orange);
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .ambox-icon {
+      flex-shrink: 0;
+      color: var(--notice-orange);
+      margin-top: 2px;
+    }
+
+    /* リンク・出典・注釈 */
+    a {
+      color: var(--link-blue);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    a.redlink {
+      color: var(--link-red);
+    }
+
+    .citation-needed {
+      font-size: 12px;
+      vertical-align: super;
+      line-height: 0;
+      cursor: pointer;
+      color: var(--link-blue);
+      white-space: nowrap;
+      margin-left: 1px;
+    }
+
+    .lead-text {
+      margin-bottom: 16px;
+    }
+
+    /* インフォボックス */
+    .infobox {
+      width: 100%;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-mid);
+      border-collapse: collapse;
+      margin: 16px 0 20px;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .infobox th,
+    .infobox td {
+      padding: 6px 10px;
+      border-top: 1px solid var(--border-light);
+      vertical-align: top;
+      text-align: left;
+    }
+
+    .infobox-title {
+      background-color: #eaecf0;
+      text-align: center !important;
+      font-size: 15.5px;
+      font-weight: bold;
+      border-top: none !important;
+      padding: 8px 10px !important;
+      color: #000;
+    }
+
+    .infobox-title .ruby-sub {
+      display: block;
+      font-size: 12px;
+      font-weight: normal;
+      color: var(--text-muted);
+    }
+
+    .infobox-image {
+      text-align: center !important;
+      padding: 12px 10px 8px !important;
+      background-color: #fff;
+    }
+
+    .infobox-image img {
+      max-width: 180px;
+      height: auto;
+      border: 1px solid var(--border-light);
+      display: block;
+      margin: 0 auto 6px;
+      cursor: zoom-in;
+    }
+
+    .photo-placeholder {
+      width: 155px;
+      height: 195px;
+      margin: 0 auto 6px;
+      background-color: #eaecf0;
+      border: 1px solid #c8ccd1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #72777d;
+      font-size: 12px;
+      gap: 6px;
+    }
+
+    .infobox-caption {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .infobox-label {
+      width: 32%;
+      font-weight: bold;
+      color: var(--text-main);
+    }
+
+    .infobox-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .infobox-list li {
+      margin-bottom: 2px;
+    }
+
+    .infobox-collapse-cell {
+      padding: 0 !important;
+    }
+
+    details.infobox-collapse summary {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      background-color: #eaecf0;
+      font-weight: bold;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    details.infobox-collapse summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .collapse-toggle-label {
+      font-size: 12px;
+      font-weight: normal;
+      color: var(--link-blue);
+    }
+
+    details.infobox-collapse[open] .collapse-toggle-label::after {
+      content: "[隠す]";
+    }
+
+    details.infobox-collapse:not([open]) .collapse-toggle-label::after {
+      content: "[表示]";
+    }
+
+    .infobox-collapse-body {
+      padding: 8px 10px;
+      background-color: var(--bg-subtle);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .infobox-signature-header {
+      background-color: #eaecf0;
+      text-align: center !important;
+      font-weight: bold;
+      padding: 5px 10px !important;
+    }
+
+    .infobox-signature-cell {
+      text-align: center !important;
+      background-color: #fff;
+      padding: 10px !important;
+    }
+
+    .infobox-signature-cell img,
+    .infobox-signature-cell svg {
+      max-width: 140px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .infobox-portal {
+      text-align: center !important;
+      background-color: #eaecf0;
+      font-size: 12.5px;
+      padding: 6px 10px !important;
+    }
+
+    /* 目次ボックス（Wikipedia TOC風） */
+    details.wiki-toc {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-mid);
+      padding: 8px 12px;
+      margin: 0 0 18px;
+      font-size: 13.5px;
+    }
+
+    details.wiki-toc summary {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      font-weight: bold;
+      color: #000;
+    }
+
+    details.wiki-toc summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .toc-toggle {
+      font-size: 12px;
+      font-weight: normal;
+      color: var(--link-blue);
+    }
+
+    details.wiki-toc[open] .toc-toggle::after {
+      content: "[非表示]";
+    }
+
+    details.wiki-toc:not([open]) .toc-toggle::after {
+      content: "[表示]";
+    }
+
+    .toc-list {
+      list-style: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-light);
+      line-height: 1.75;
+    }
+
+    .toc-item-level-2 {
+      padding-left: 0;
+    }
+
+    .toc-item-level-3 {
+      padding-left: 16px;
+    }
+
+    .toc-item-level-4 {
+      padding-left: 32px;
+      font-size: 13px;
+    }
+
+    .toc-num {
+      color: var(--text-main);
+      margin-right: 5px;
+    }
+
+    /* 本文中のWikipedia風画像枠（thumb） */
+    figure.wiki-thumb {
+      background-color: var(--bg-subtle);
+      border: 1px solid #c8ccd1;
+      padding: 6px;
+      margin: 14px auto 16px;
+      max-width: 100%;
+    }
+
+    .wiki-thumb-img-wrap {
+      background-color: #fff;
+      border: 1px solid #c8ccd1;
+      overflow: hidden;
+    }
+
+    .wiki-thumb-img-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: zoom-in;
+    }
+
+    .wiki-thumb-placeholder {
+      height: 160px;
+      background-color: #eaecf0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #72777d;
+      font-size: 12.5px;
+      gap: 6px;
+    }
+
+    figcaption.wiki-thumb-caption {
+      padding: 6px 2px 2px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    /* 本文中のWikipedia風引用枠（blockquote） */
+    blockquote.wiki-quote {
+      background-color: var(--bg-subtle);
+      border-left: 3px solid var(--border-mid);
+      padding: 10px 14px;
+      margin: 14px 0 16px;
+      color: var(--text-main);
+    }
+
+    .wiki-quote-body {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .wiki-quote-source {
+      margin-top: 8px;
+      text-align: right;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* 折りたたみ見出し（大見出し h2） */
+    details.wiki-section {
+      border-top: 1px solid var(--border-light);
+      scroll-margin-top: 64px;
+    }
+
+    details.wiki-section:last-of-type {
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    details.wiki-section summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    details.wiki-section summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chevron {
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+
+    details.wiki-section[open] .chevron {
+      transform: rotate(180deg);
+    }
+
+    .section-heading {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: normal;
+      color: #000;
+    }
+
+    /* 中見出し（h3） */
+    .section-subheading {
+      font-size: 16.5px;
+      font-weight: bold;
+      margin: 18px 0 8px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid var(--border-light);
+      color: #000;
+      scroll-margin-top: 64px;
+    }
+
+    .section-body > .section-subheading:first-child {
+      margin-top: 4px;
+    }
+
+    /* 小見出し（h4） */
+    .section-subsubheading {
+      font-size: 15px;
+      font-weight: bold;
+      margin: 14px 0 6px;
+      color: var(--text-main);
+      scroll-margin-top: 64px;
+    }
+
+    .section-body {
+      padding: 4px 0 18px;
+      font-size: 15.5px;
+    }
+
+    .section-body p {
+      margin-bottom: 12px;
+    }
+
+    .section-body ul,
+    .section-body ol {
+      padding-left: 20px;
+      margin-bottom: 12px;
+    }
+
+    .section-body li {
+      margin-bottom: 6px;
+    }
+
+    .ref-list {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      padding-left: 22px;
+    }
+
+    /* 注釈リスト用 */
+    .note-list {
+      list-style: none;
+      padding-left: 0 !important;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .note-list li {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .note-badge {
+      flex-shrink: 0;
+      font-weight: bold;
+      color: var(--text-main);
+    }
+
+    /* フッター */
+    .wiki-footer {
+      margin-top: 28px;
+      padding: 18px 16px;
+      background-color: var(--bg-header);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .footer-logo {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      color: #000;
+      margin-bottom: 6px;
+    }
+
+    /* 編集モーダル */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: #fff;
+      width: 100%;
+      max-width: 380px;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    .modal-body {
+      padding: 16px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .modal-body p + p {
+      margin-top: 8px;
+    }
+
+    .contact-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .contact-btn {
+      display: block;
+      text-align: center;
+      padding: 10px 12px;
+      border: 1px solid var(--border-mid);
+      border-radius: 2px;
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      font-weight: bold;
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .contact-btn.primary {
+      background-color: var(--link-blue);
+      border-color: var(--link-blue);
+      color: #fff;
+    }
+
+    .contact-btn:hover {
+      text-decoration: none;
+      opacity: 0.9;
+    }
+
+    /* 画像拡大ビューアー */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.92);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 56px 16px 24px;
+      z-index: 120;
+    }
+
+    .lightbox-overlay.open {
+      display: flex;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 26px;
+      cursor: pointer;
+      padding: 4px 10px;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 72vh;
+      object-fit: contain;
+      background-color: #111;
+    }
+
+    .lightbox-caption {
+      margin-top: 14px;
+      color: #eaecf0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      max-width: 500px;
+      text-align: left;
+    }
+
+    /* 下部ドロワー */
+    .drawer {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translate(-50%, 100%);
+      width: 100%;
+      max-width: 540px;
+      background-color: #202122;
+      color: #fff;
+      padding: 16px 18px 20px;
+      transition: transform 0.22s ease;
+      z-index: 90;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .drawer.open {
+      transform: translate(-50%, 0);
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #a2a9b1;
+      margin-bottom: 6px;
+    }
+
+    .drawer-close {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .drawer-text {
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .drawer-text a {
+      color: #88aaff;
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 20px);
+      background-color: rgba(32, 33, 34, 0.92);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 4px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 130;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .load-error {
+      margin: 20px 16px;
+      padding: 14px;
+      border: 1px solid #d33;
+      background-color: #fee7e6;
+      color: #202122;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+<div class="wiki-app">
+  <header class="wiki-header">
+    <div class="header-left">
+      <button class="icon-btn" id="menuBtn" aria-label="メニュー">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M1 3v2h18V3H1zm0 6v2h18V9H1zm0 6v2h18v-2H1z"/></svg>
+      </button>
+      <div class="wiki-logo"><span>W</span>IKIPEDI<span>A</span></div>
+    </div>
+    <button class="icon-btn" id="searchBtn" aria-label="検索">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M12.2 13.6a7 7 0 111.4-1.4l5.4 5.4-1.4 1.4-5.4-5.4zM3 8a5 5 0 1010 0A5 5 0 003 8z"/></svg>
+    </button>
+  </header>
+
+  <main class="wiki-content" id="wikiMain"></main>
+
+  <footer class="wiki-footer" id="wikiFooter"></footer>
+</div>
+
+<!-- 編集（半保護）モーダル -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span id="modalTitle"></span>
+      <button class="icon-btn" id="modalCloseBtn" aria-label="閉じる">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- 画像拡大ビューアー -->
+<div class="lightbox-overlay" id="lightbox">
+  <button class="lightbox-close" id="lightboxCloseBtn" aria-label="閉じる">✕</button>
+  <img class="lightbox-img" id="lightboxImg" src="" alt="">
+  <div class="lightbox-caption" id="lightboxCaption"></div>
+</div>
+
+<!-- 要出典・注釈・脚注ドロワー -->
+<div class="drawer" id="refDrawer">
+  <div class="drawer-header">
+    <span id="drawerTitle">出典</span>
+    <button class="drawer-close" id="drawerCloseBtn" aria-label="閉じる">✕</button>
+  </div>
+  <div class="drawer-text" id="drawerText"></div>
+</div>
+
+<!-- トースト通知 -->
+<div class="toast" id="toast"></div>
+
+<script src="profile.js"></script>
+
+<script>
+  const SVG_CHEVRON = '<svg class="chevron" width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path d="M17.5 4.75l-7.5 7.5-7.5-7.5L1 6.25l9 9 9-9z"/></svg>';
+  const SVG_EDIT = '<svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path d="M16.77 8l1.94-2a1 1 0 000-1.41l-3.34-3.3a1 1 0 00-1.41 0L12 3.23zM1 14.25V19h4.75l9.96-9.96-4.75-4.75z"/></svg>';
+  const SVG_EDIT_LG = '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M16.77 8l1.94-2a1 1 0 000-1.41l-3.34-3.3a1 1 0 00-1.41 0L12 3.23zM1 14.25V19h4.75l9.96-9.96-4.75-4.75z"/></svg>';
+  const SVG_LANG = '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M10 0a10 10 0 1010 10A10 10 0 0010 0zm6.9 6h-2.9a15.6 15.6 0 00-1.4-3.6A8 8 0 0116.9 6zM10 2a14 14 0 011.9 4H8.1A14 14 0 0110 2zM2.3 12a8.2 8.2 0 010-4h3.3a16.5 16.5 0 000 4H2.3zm.8 2h2.9a15.6 15.6 0 001.4 3.6A8 8 0 013.1 14zm2.9-8H3.1a8 8 0 014.3-3.6A15.6 15.6 0 006 6zm4 12a14 14 0 01-1.9-4h3.8A14 14 0 0110 18zm2.3-6H7.7a14.7 14.7 0 010-4h4.6a14.7 14.7 0 010 4zm.3 5.6a15.6 15.6 0 001.4-3.6h2.9a8 8 0 01-4.3 3.6zm1.8-5.6a16.5 16.5 0 000-4h3.3a8.2 8.2 0 010 4h-3.3z"/></svg>';
+  const SVG_STAR_OUTLINE = '<path d="M10 1l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L10 15.2l-5.6 3.1 1.2-6.3L1 7.6l6.3-.8L10 1zm0 3.3L8.2 8.1l-4.2.5 3.1 2.9-.8 4.2 3.7-2 3.7 2-.8-4.2 3.1-2.9-4.2-.5L10 4.3z"/>';
+  const SVG_STAR_FILLED = '<path d="M10 1l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L10 15.2l-5.6 3.1 1.2-6.3L1 7.6l6.3-.8L10 1z"/>';
+  const SVG_HISTORY = '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a8 8 0 108 8h-2a6 6 0 11-1.8-4.2L12 8h6V2l-2.3 2.3A8 8 0 0010 2zm-1 4v5l4.3 2.5.7-1.2-3.5-2.1V6H9z"/></svg>';
+  const SVG_INFO = '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M10 1a9 9 0 109 9 9 9 0 00-9-9zm1 14H9v-2h2zm0-4H9V5h2z"/></svg>';
+  const SVG_AVATAR = '<svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>';
+  const SVG_IMAGE_ICON = '<svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>';
+  const SVG_SIGNATURE_SAMPLE = '<svg viewBox="0 0 220 70" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="手書き風サンプル署名"><path d="M18 46 C26 24, 38 14, 42 30 C45 42, 34 52, 48 44 C62 36, 70 18, 76 34 C80 44, 86 48, 98 34 C106 24, 114 22, 118 36 C122 48, 134 38, 144 26 C152 16, 160 44, 174 38 C184 34, 194 28, 204 32" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 56 C78 52, 138 50, 196 46" stroke="#111111" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/></svg>';
+
+  const noteStore = [];
+  let isWatched = false;
+  let toastTimer;
+
+  function registerNote(title, html) {
+    const idx = noteStore.length;
+    noteStore.push({ title, html });
+    return idx;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function sanitizeUrl(url) {
+    const trimmed = String(url || "").trim();
+    if (!trimmed) return "#";
+    if (/^(javascript|data|vbscript):/i.test(trimmed)) return "#";
+    if (/^(https?:\/\/|mailto:|#|\/|\.{1,2}\/)/i.test(trimmed)) return trimmed;
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return trimmed;
+    return "#";
+  }
+
+  function formatInlineBasic(input) {
+    if (input == null) return "";
+    const tokens = [];
+    const stash = (html) => {
+      const id = tokens.length;
+      tokens.push(html);
+      return `\uE000${id}\uE001`;
+    };
+    let text = String(input);
+    text = text.replace(/\{\{リンク:([^|}]+)\|([^}]+)\}\}/g, (_, label, rawUrl) => {
+      const url = sanitizeUrl(rawUrl);
+      const attrs = /^https?:\/\//i.test(url) ? ' target="_blank" rel="noopener"' : "";
+      return stash(`<a href="${escapeHtml(url)}"${attrs}>${escapeHtml(label.trim())}</a>`);
+    });
+    text = escapeHtml(text);
+    text = text.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+    text = text.replace(/\n/g, "<br>");
+    return text.replace(/\uE000(\d+)\uE001/g, (_, id) => tokens[Number(id)]);
+  }
+
+  function formatWikiText(input) {
+    if (input == null) return "";
+    const tokens = [];
+    const stash = (html) => {
+      const id = tokens.length;
+      tokens.push(html);
+      return `\uE000${id}\uE001`;
+    };
+
+    let text = String(input);
+
+    text = text.replace(/\{\{要出典:([^}]+)\}\}/g, (_, desc) => {
+      const idx = registerNote("要出典", formatInlineBasic(desc.trim()));
+      return stash(`<span class="citation-needed" data-note-idx="${idx}">[要出典]</span>`);
+    });
+
+    text = text.replace(/\{\{注釈:(\d+)\}\}/g, (_, numStr) => {
+      const num = parseInt(numStr, 10);
+      const list = Array.isArray(PROFILE.notes) ? PROFILE.notes : [];
+      const raw = list[num - 1] || "（対応する注釈が profile.js の notes に登録されていません）";
+      const idx = registerNote(`注釈 ${num}`, formatInlineBasic(raw));
+      return stash(`<span class="citation-needed" data-note-idx="${idx}">[注釈 ${num}]</span>`);
+    });
+
+    text = text.replace(/\{\{脚注:(\d+)\}\}/g, (_, numStr) => {
+      const num = parseInt(numStr, 10);
+      const list = Array.isArray(PROFILE.footnotes) ? PROFILE.footnotes : [];
+      const raw = list[num - 1] || "（対応する出典が profile.js の footnotes に登録されていません）";
+      const idx = registerNote(`出典 [${num}]`, formatInlineBasic(raw));
+      return stash(`<span class="citation-needed" data-note-idx="${idx}">[${num}]</span>`);
+    });
+
+    text = text.replace(/\{\{赤リンク:([^}]+)\}\}/g, (_, label) => {
+      return stash(`<a href="#edit" class="redlink" data-open-modal="true">${escapeHtml(label.trim())}</a>`);
+    });
+
+    text = text.replace(/\{\{リンク:([^|}]+)\|([^}]+)\}\}/g, (_, label, rawUrl) => {
+      const url = sanitizeUrl(rawUrl);
+      const attrs = /^https?:\/\//i.test(url) ? ' target="_blank" rel="noopener"' : "";
+      return stash(`<a href="${escapeHtml(url)}"${attrs}>${escapeHtml(label.trim())}</a>`);
+    });
+
+    text = escapeHtml(text);
+    text = text.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+    text = text.replace(/\n/g, "<br>");
+
+    return text.replace(/\uE000(\d+)\uE001/g, (_, id) => tokens[Number(id)]);
+  }
+
+  function showToast(message) {
+    if (!message) return;
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+  }
+
+  function openEditModal() {
+    closeDrawer();
+    document.getElementById("editModal").classList.add("open");
+  }
+
+  function closeEditModal() {
+    document.getElementById("editModal").classList.remove("open");
+  }
+
+  function openLightbox(src, alt, captionText) {
+    closeDrawer();
+    const img = document.getElementById("lightboxImg");
+    img.src = src;
+    img.alt = alt || "";
+    document.getElementById("lightboxCaption").textContent = captionText || "";
+    document.getElementById("lightbox").classList.add("open");
+  }
+
+  function closeLightbox() {
+    document.getElementById("lightbox").classList.remove("open");
+  }
+
+  function openDrawer(title, html) {
+    document.getElementById("drawerTitle").textContent = title;
+    document.getElementById("drawerText").innerHTML = html;
+    document.getElementById("refDrawer").classList.add("open");
+  }
+
+  function closeDrawer() {
+    document.getElementById("refDrawer").classList.remove("open");
+  }
+
+  function buildInfoboxHtml() {
+    const p = PROFILE;
+    const parts = [];
+
+    parts.push('<table class="infobox">');
+    parts.push(
+      `<tr><th colspan="2" class="infobox-title">${escapeHtml(p.name || "")}` +
+        (p.ruby ? `<span class="ruby-sub">${escapeHtml(p.ruby)}</span>` : "") +
+      `</th></tr>`
+    );
+
+    const photo = p.photo || {};
+    const photoBody = photo.src
+      ? `<img src="${escapeHtml(sanitizeUrl(photo.src))}" alt="${escapeHtml(photo.alt || p.name || "")}" data-zoomable="true" data-caption="${escapeHtml(photo.caption || "")}">`
+      : `<div class="photo-placeholder">${SVG_AVATAR}<span>著者近影</span></div>`;
+    const photoCaption = photo.caption ? `<div class="infobox-caption">${formatWikiText(photo.caption)}</div>` : "";
+    parts.push(`<tr><td colspan="2" class="infobox-image">${photoBody}${photoCaption}</td></tr>`);
+
+    (p.infobox || []).forEach((row) => {
+      if (!row || !row.label) return;
+      let cellHtml = "";
+      if (Array.isArray(row.value)) {
+        const items = row.value.filter(Boolean);
+        if (items.length === 0) return;
+        cellHtml = `<ul class="infobox-list">${items.map((item) => `<li>${formatWikiText(item)}</li>`).join("")}</ul>`;
+      } else {
+        if (!row.value) return;
+        cellHtml = formatWikiText(row.value);
+      }
+      parts.push(`<tr><th class="infobox-label">${escapeHtml(row.label)}</th><td>${cellHtml}</td></tr>`);
+    });
+
+    if (p.influences && Array.isArray(p.influences.rows) && p.influences.rows.length > 0) {
+      const openAttr = p.influences.open === false ? "" : " open";
+      const rowsHtml = p.influences.rows
+        .filter((r) => r && r.text)
+        .map((r) => `<div><strong>${escapeHtml(r.label)}：</strong>${formatWikiText(r.text)}</div>`)
+        .join("");
+      parts.push(
+        `<tr><td colspan="2" class="infobox-collapse-cell">` +
+          `<details class="infobox-collapse"${openAttr}>` +
+            `<summary><span>${escapeHtml(p.influences.title || "影響を受けたもの")}</span><span class="collapse-toggle-label"></span></summary>` +
+            `<div class="infobox-collapse-body">${rowsHtml}</div>` +
+          `</details>` +
+        `</td></tr>`
+      );
+    }
+
+    if (p.signature) {
+      const sigHeader = p.signature.header || "署名";
+      const sigBody = p.signature.src
+        ? `<img src="${escapeHtml(sanitizeUrl(p.signature.src))}" alt="${escapeHtml(p.signature.alt || "署名")}">`
+        : SVG_SIGNATURE_SAMPLE;
+      parts.push(`<tr><th colspan="2" class="infobox-signature-header">${escapeHtml(sigHeader)}</th></tr>`);
+      parts.push(`<tr><td colspan="2" class="infobox-signature-cell">${sigBody}</td></tr>`);
+    }
+
+    if (p.officialSite && p.officialSite.label) {
+      const url = p.officialSite.url || "#modal";
+      const linkHtml = url === "#modal"
+        ? `<a href="#contact" data-open-modal="true">${escapeHtml(p.officialSite.label)}</a>`
+        : `<a href="${escapeHtml(sanitizeUrl(url))}"${/^https?:\/\//i.test(url) ? ' target="_blank" rel="noopener"' : ""}>${escapeHtml(p.officialSite.label)}</a>`;
+      parts.push(
+        `<tr><th class="infobox-label">${escapeHtml(p.officialSite.rowLabel || "公式サイト")}</th><td>${linkHtml}</td></tr>`
+      );
+    }
+
+    if (p.portalLabel) {
+      parts.push(
+        `<tr><td colspan="2" class="infobox-portal">📚 <a href="#portal" id="portalLink">${escapeHtml(p.portalLabel)}</a></td></tr>`
+      );
+    }
+
+    parts.push("</table>");
+    return parts.join("");
+  }
+
+  function buildSectionHtml(id, title, bodyHtml, { open = false, editable = false } = {}) {
+    const editBtn = editable
+      ? `<button class="icon-btn" data-open-modal="true" aria-label="${escapeHtml(title)}を編集">${SVG_EDIT}</button>`
+      : "";
+    return (
+      `<details class="wiki-section" id="${escapeHtml(id)}"${open ? " open" : ""}>` +
+        `<summary>` +
+          `<div class="section-title-wrap">${SVG_CHEVRON}<h2 class="section-heading">${escapeHtml(title)}</h2></div>` +
+          editBtn +
+        `</summary>` +
+        `<div class="section-body">${bodyHtml}</div>` +
+      `</details>`
+    );
+  }
+
+  function stripMarkup(str) {
+    return String(str || "")
+      .replace(/\{\{(?:要出典|注釈|脚注):[^}]+\}\}/g, "")
+      .replace(/\{\{赤リンク:([^}]+)\}\}/g, "$1")
+      .replace(/\{\{リンク:([^|}]+)\|[^}]+\}\}/g, "$1")
+      .replace(/\*\*([^*]+)\*\*/g, "$1");
+  }
+
+  function renderBlock(block, headingContext) {
+    if (!block || !block.type) return "";
+    switch (block.type) {
+      case "p":
+        return `<p>${formatWikiText(block.text)}</p>`;
+      case "h3": {
+        headingContext.h3 += 1;
+        headingContext.h4 = 0;
+        const num = `${headingContext.secNum}.${headingContext.h3}`;
+        const id = `sec-${headingContext.secNum}-${headingContext.h3}`;
+        headingContext.toc.push({ level: 3, num, id, title: block.text, parentSecId: headingContext.secId });
+        return `<h3 class="section-subheading" id="${id}">${escapeHtml(block.text)}</h3>`;
+      }
+      case "h4": {
+        headingContext.h4 += 1;
+        const num = headingContext.h3 > 0
+          ? `${headingContext.secNum}.${headingContext.h3}.${headingContext.h4}`
+          : `${headingContext.secNum}.${headingContext.h4}`;
+        const id = `sec-${headingContext.secNum}-${headingContext.h3}-${headingContext.h4}`;
+        headingContext.toc.push({ level: 4, num, id, title: block.text, parentSecId: headingContext.secId });
+        return `<h4 class="section-subsubheading" id="${id}">${escapeHtml(block.text)}</h4>`;
+      }
+      case "ul":
+        return `<ul>${(block.items || []).map((it) => `<li>${formatWikiText(it)}</li>`).join("")}</ul>`;
+      case "ol":
+        return `<ol>${(block.items || []).map((it) => `<li>${formatWikiText(it)}</li>`).join("")}</ol>`;
+      case "quote": {
+        if (!block.text) return "";
+        const bodyHtml = `<div class="wiki-quote-body">${formatWikiText(block.text)}</div>`;
+        const sourceHtml = block.source
+          ? `<footer class="wiki-quote-source">— ${formatWikiText(block.source)}</footer>`
+          : "";
+        return `<blockquote class="wiki-quote">${bodyHtml}${sourceHtml}</blockquote>`;
+      }
+      case "image": {
+        const plainCap = stripMarkup(block.caption || "");
+        const imgHtml = block.src
+          ? `<img src="${escapeHtml(sanitizeUrl(block.src))}" alt="${escapeHtml(block.alt || plainCap)}" data-zoomable="true" data-caption="${escapeHtml(plainCap)}">`
+          : `<div class="wiki-thumb-placeholder">${SVG_IMAGE_ICON}<span>画像（profile.js の src にファイル名を指定）</span></div>`;
+        const capHtml = block.caption
+          ? `<figcaption class="wiki-thumb-caption">${formatWikiText(block.caption)}</figcaption>`
+          : "";
+        return `<figure class="wiki-thumb"><div class="wiki-thumb-img-wrap">${imgHtml}</div>${capHtml}</figure>`;
+      }
+      default:
+        return "";
+    }
+  }
+
+  function buildTocHtml(tocItems) {
+    if (!tocItems || tocItems.length === 0) return "";
+    const listHtml = tocItems
+      .map(
+        (item) =>
+          `<li class="toc-item-level-${item.level}">` +
+            `<a href="#${item.id}" data-toc-target="${item.id}" data-parent-sec="${item.parentSecId}">` +
+              `<span class="toc-num">${item.num}</span>${escapeHtml(item.title)}` +
+            `</a>` +
+          `</li>`
+      )
+      .join("");
+    return (
+      `<details class="wiki-toc">` +
+        `<summary><span>目次</span><span class="toc-toggle"></span></summary>` +
+        `<ul class="toc-list">${listHtml}</ul>` +
+      `</details>`
+    );
+  }
+
+  function render() {
+    const main = document.getElementById("wikiMain");
+
+    if (typeof PROFILE === "undefined") {
+      main.innerHTML =
+        '<div class="load-error">' +
+          "<strong>profile.js を読み込めませんでした。</strong><br>" +
+          "同じフォルダに <code>profile.js</code> があるか、またはカンマ（<code>,</code>）やクォーテーション（<code>&quot;</code>）の抜けがないか確認してください。" +
+        "</div>";
+      return;
+    }
+
+    const p = PROFILE;
+    const toasts = p.toasts || {};
+
+    document.title = p.pageTitle || `${p.name || ""} - Wikipedia`;
+
+    const headHtml = [];
+    const sectionsHtml = [];
+    const tocItems = [];
+    let secNum = 0;
+
+    headHtml.push(
+      `<div class="page-heading">` +
+        `<h1 class="page-title">${escapeHtml(p.name || "")}</h1>` +
+        (p.subtitle ? `<div class="page-subtitle">${escapeHtml(p.subtitle)}</div>` : "") +
+      `</div>`
+    );
+
+    headHtml.push(
+      `<div class="page-actions">` +
+        `<button class="icon-btn" id="langBtn" aria-label="言語">${SVG_LANG}</button>` +
+        `<button class="icon-btn" id="watchBtn" aria-label="ウォッチリスト"><svg id="watchIcon" width="20" height="20" viewBox="0 0 20 20" fill="currentColor">${SVG_STAR_OUTLINE}</svg></button>` +
+        `<button class="icon-btn" id="historyBtn" aria-label="履歴">${SVG_HISTORY}</button>` +
+        `<button class="icon-btn" data-open-modal="true" aria-label="編集">${SVG_EDIT_LG}</button>` +
+      `</div>`
+    );
+
+    if (p.notice) {
+      headHtml.push(
+        `<div class="ambox"><div class="ambox-icon">${SVG_INFO}</div><div>${formatWikiText(p.notice)}</div></div>`
+      );
+    }
+
+    (p.lead || []).forEach((paragraph) => {
+      if (paragraph) headHtml.push(`<p class="lead-text">${formatWikiText(paragraph)}</p>`);
+    });
+
+    headHtml.push(buildInfoboxHtml());
+
+    // 本文セクション生成＆目次収集
+    (p.sections || []).forEach((sec) => {
+      if (!sec || !sec.title) return;
+      secNum += 1;
+      const secId = `sec-${secNum}`;
+      tocItems.push({ level: 2, num: String(secNum), id: secId, title: sec.title, parentSecId: secId });
+      const ctx = { secNum, secId, h3: 0, h4: 0, toc: tocItems };
+      const bodyHtml = (sec.blocks || []).map((b) => renderBlock(b, ctx)).join("");
+      sectionsHtml.push(buildSectionHtml(secId, sec.title, bodyHtml, { open: !!sec.open, editable: sec.editable !== false }));
+    });
+
+    // 脚注セクション
+    const notes = Array.isArray(p.notes) ? p.notes.filter(Boolean) : [];
+    const footnotes = Array.isArray(p.footnotes) ? p.footnotes.filter(Boolean) : [];
+    if (notes.length > 0 || footnotes.length > 0) {
+      secNum += 1;
+      const secId = `sec-${secNum}`;
+      tocItems.push({ level: 2, num: String(secNum), id: secId, title: "脚注", parentSecId: secId });
+      const refParts = [];
+      let subNum = 0;
+      if (notes.length > 0) {
+        if (footnotes.length > 0) {
+          subNum += 1;
+          const subId = `${secId}-${subNum}`;
+          tocItems.push({ level: 3, num: `${secNum}.${subNum}`, id: subId, title: "注釈", parentSecId: secId });
+          refParts.push(`<h3 class="section-subheading" id="${subId}">注釈</h3>`);
+        }
+        refParts.push(
+          '<ul class="note-list">' +
+            notes
+              .map((n, i) => `<li><span class="note-badge">[注釈 ${i + 1}]</span><span>${formatInlineBasic(n)}</span></li>`)
+              .join("") +
+          "</ul>"
+        );
+      }
+      if (footnotes.length > 0) {
+        if (notes.length > 0) {
+          subNum += 1;
+          const subId = `${secId}-${subNum}`;
+          tocItems.push({ level: 3, num: `${secNum}.${subNum}`, id: subId, title: "出典", parentSecId: secId });
+          refParts.push(`<h3 class="section-subheading" id="${subId}">出典</h3>`);
+        }
+        refParts.push(
+          '<ol class="ref-list">' +
+            footnotes.map((fn) => `<li>${formatInlineBasic(fn)}</li>`).join("") +
+          "</ol>"
+        );
+      }
+      sectionsHtml.push(buildSectionHtml(secId, "脚注", refParts.join(""), { open: false, editable: false }));
+    }
+
+    // 外部リンクセクション
+    if (Array.isArray(p.externalLinks) && p.externalLinks.length > 0) {
+      secNum += 1;
+      const secId = `sec-${secNum}`;
+      tocItems.push({ level: 2, num: String(secNum), id: secId, title: "外部リンク", parentSecId: secId });
+      const linksHtml =
+        "<ul>" +
+        p.externalLinks
+          .filter((l) => l && l.label && l.url)
+          .map((l) => {
+            const safe = sanitizeUrl(l.url);
+            const attrs = /^https?:\/\//i.test(safe) ? ' target="_blank" rel="noopener"' : "";
+            return `<li><a href="${escapeHtml(safe)}"${attrs}>${escapeHtml(l.label)}</a></li>`;
+          })
+          .join("") +
+        "</ul>";
+      sectionsHtml.push(buildSectionHtml(secId, "外部リンク", linksHtml, { open: false, editable: false }));
+    }
+
+    const tocHtml = p.showToc === false ? "" : buildTocHtml(tocItems);
+    main.innerHTML = headHtml.join("") + tocHtml + sectionsHtml.join("");
+
+    document.getElementById("wikiFooter").innerHTML =
+      `<div class="footer-logo">${escapeHtml(p.footerTitle || "WIKIPEDIA (Parody)")}</div>` +
+      `<p>${escapeHtml(p.footerText || "")}</p>`;
+
+    const modal = p.contactModal || {};
+    document.getElementById("modalTitle").textContent = modal.title || "この記事は半保護されています";
+    const modalMsgs = (modal.messages || []).map((m) => `<p>${formatWikiText(m)}</p>`).join("");
+    const modalBtns = (modal.buttons || [])
+      .map((b) => {
+        const safe = sanitizeUrl(b.url);
+        const attrs = /^https?:\/\//i.test(safe) ? ' target="_blank" rel="noopener"' : "";
+        return `<a href="${escapeHtml(safe)}" class="contact-btn${b.primary ? " primary" : ""}"${attrs}>${escapeHtml(b.label)}</a>`;
+      })
+      .join("");
+    document.getElementById("modalBody").innerHTML = `${modalMsgs}<div class="contact-links">${modalBtns}</div>`;
+
+    document.getElementById("menuBtn").addEventListener("click", () => showToast(toasts.menu || "メインメニュー"));
+    document.getElementById("searchBtn").addEventListener("click", () => showToast(toasts.search || "記事が見つかりませんでした"));
+    document.getElementById("langBtn").addEventListener("click", () => showToast(toasts.language || "日本語のみ"));
+    document.getElementById("historyBtn").addEventListener("click", () => showToast(toasts.history || "最終更新：たった今"));
+
+    document.getElementById("watchBtn").addEventListener("click", () => {
+      isWatched = !isWatched;
+      const btn = document.getElementById("watchBtn");
+      const icon = document.getElementById("watchIcon");
+      btn.classList.toggle("active", isWatched);
+      icon.innerHTML = isWatched ? SVG_STAR_FILLED : SVG_STAR_OUTLINE;
+      showToast(isWatched ? (toasts.watchOn || "ウォッチリストに追加しました") : (toasts.watchOff || "ウォッチリストから削除しました"));
+    });
+
+    const portalLink = document.getElementById("portalLink");
+    if (portalLink) {
+      portalLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        showToast(toasts.portal || "ウィキポータルへ移動しました");
+      });
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const tocLink = e.target.closest("[data-toc-target]");
+    if (tocLink) {
+      e.preventDefault();
+      const parentSec = document.getElementById(tocLink.dataset.parentSec);
+      if (parentSec && parentSec.tagName === "DETAILS") {
+        parentSec.open = true;
+      }
+      const targetEl = document.getElementById(tocLink.dataset.tocTarget);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      return;
+    }
+    const modalTrigger = e.target.closest("[data-open-modal]");
+    if (modalTrigger) {
+      e.preventDefault();
+      e.stopPropagation();
+      openEditModal();
+      return;
+    }
+    const noteTrigger = e.target.closest("[data-note-idx]");
+    if (noteTrigger) {
+      e.preventDefault();
+      e.stopPropagation();
+      const note = noteStore[Number(noteTrigger.dataset.noteIdx)];
+      if (note) openDrawer(note.title, note.html);
+      return;
+    }
+    const zoomImg = e.target.closest("img[data-zoomable]");
+    if (zoomImg) {
+      openLightbox(zoomImg.src, zoomImg.alt, zoomImg.dataset.caption);
+    }
+  });
+
+  document.getElementById("editModal").addEventListener("click", (e) => {
+    if (e.target.id === "editModal") closeEditModal();
+  });
+  document.getElementById("lightbox").addEventListener("click", (e) => {
+    if (e.target.id === "lightbox") closeLightbox();
+  });
+  document.getElementById("modalCloseBtn").addEventListener("click", closeEditModal);
+  document.getElementById("lightboxCloseBtn").addEventListener("click", closeLightbox);
+  document.getElementById("drawerCloseBtn").addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeEditModal();
+      closeLightbox();
+      closeDrawer();
+    }
+  });
+
+  render();
+</script>
+</body>
+</html>
